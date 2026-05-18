@@ -1,19 +1,32 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import MaintenancePage from './pages/MaintenancePage';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import { MAINTENANCE_MODE } from './config/maintenance';
 
 /**
- * App.tsx — Root router
+ * App.tsx — Root router with maintenance mode support
  *
- * Key fix: /dashboard is wrapped in <ProtectedRoute> which checks for a token
- * in localStorage. If none exists the user is sent to /login immediately,
- * instead of letting the Dashboard component try (and fail) to load API data.
+ * When MAINTENANCE_MODE is enabled, all routes redirect to the maintenance page.
+ * Otherwise, the application functions normally with all routes accessible.
  */
 const App = () => {
+  // If maintenance mode is enabled, show only the maintenance page
+  if (MAINTENANCE_MODE) {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="*" element={<MaintenancePage />} />
+        </Routes>
+      </BrowserRouter>
+    );
+  }
+
+  // Normal app routing
   return (
     <BrowserRouter>
       <Routes>
